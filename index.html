@@ -2,190 +2,191 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Steal the Brainrot (Fortnite版) トレード支援ツール</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BRAINROT TRADE | Fortnite Steal the Brainrot 価値計算＆トレード</title>
   <script src="https://tailwindcss.com"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
+    :root {
+      --bg-dark: #07090f;
+      --panel-bg: rgba(17, 23, 38, 0.85);
+    }
     body {
-      background-color: #0b0f19;
-      color: #f3f4f6;
-      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.12) 0%, transparent 40%),
+        linear-gradient(to bottom, #07090f, #0d1220);
+      color: #f8fafc;
+      font-family: 'Noto Sans JP', sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-    .card-bg {
-      background-color: #131a2a;
-      border: 1px solid #243049;
+    .font-game {
+      font-family: 'Orbitron', 'Noto Sans JP', sans-serif;
     }
-    .rarity-Common { color: #9ca3af; }
-    .rarity-Rare { color: #3b82f6; }
-    .rarity-Epic { color: #a855f7; }
-    .rarity-Legendary { color: #eab308; }
-    .rarity-Mythic { color: #ef4444; }
-    .rarity-Brainrot_God { color: #ec4899; font-weight: bold; }
-    .rarity-Secret { color: #14b8a6; font-weight: bold; }
-    .rarity-Eternal { color: #f97316; font-weight: bold; }
-    .rarity-GOAT { color: #fde047; font-weight: 900; text-shadow: 0 0 8px rgba(253, 224, 71, 0.5); }
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    /* レアリティ別バッジ＆発光スタイル（全10段階） */
+    .badge-Common { background: #374151; color: #d1d5db; }
+    .badge-Rare { background: #1d4ed8; color: #dbeafe; }
+    .badge-Epic { background: #7e22ce; color: #f3e8ff; }
+    .badge-Legendary { background: #b45309; color: #fef3c7; }
+    .badge-Mythic { background: #b91c1c; color: #fee2e2; box-shadow: 0 0 10px rgba(239, 68, 68, 0.4); }
+    .badge-Brainrot_God { background: linear-gradient(135deg, #db2777, #9333ea); color: #fff; box-shadow: 0 0 12px rgba(219, 39, 119, 0.5); }
+    .badge-Secret { background: linear-gradient(135deg, #0d9488, #0284c7); color: #fff; box-shadow: 0 0 12px rgba(20, 184, 166, 0.5); }
+    .badge-Eternal { background: linear-gradient(135deg, #ea580c, #dc2626); color: #fff; box-shadow: 0 0 15px rgba(249, 115, 22, 0.6); }
+    .badge-Absolute { background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899); color: #fff; font-weight: 900; box-shadow: 0 0 16px rgba(168, 85, 247, 0.7); }
+    .badge-GOAT { 
+      background: linear-gradient(90deg, #f59e0b, #eab308, #84cc16, #06b6d4, #a855f7);
+      background-size: 200% 200%;
+      animation: goatGlow 3s ease infinite;
+      color: #000;
+      font-weight: 900;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.7);
+    }
+    @keyframes goatGlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* スマホ版タブ制御（767px以下で有効） */
+    @media (max-width: 767px) {
+      .mobile-tab-hidden {
+        display: none !important;
+      }
+      body {
+        padding-bottom: 76px;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- ヘッダー -->
-  <header class="bg-[#0f1624] border-b border-gray-800 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h1 class="text-lg md:text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
-          Steal the Brainrot トレード支援
-        </h1>
-        <p class="text-xs text-gray-400">Fortnite版 (島コード: 3225-0366-8885) | 全25変異・Eternal/GOAT対応</p>
+  <header class="sticky top-0 z-40 bg-[#07090f]/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center font-game font-black text-white text-lg shadow-lg shadow-cyan-500/30">
+          SB
+        </div>
+        <div>
+          <h1 class="font-game text-base md:text-xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-purple-400">
+            BRAINROT TRADE
+          </h1>
+          <p class="text-[10px] md:text-xs text-slate-400">Fortnite 3225-0366-8885 | 全25変異・Absolute/GOAT対応</p>
+        </div>
       </div>
-      <div class="flex items-center gap-2 text-xs md:text-sm">
-        <button onclick="openRulesModal()" class="px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-amber-300 border border-amber-500/30 transition">
-          ⚠️ 利用規約・RMT禁止
+
+      <div class="flex items-center gap-2">
+        <button onclick="openRulesModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold transition">
+          ⚠️ 規約
         </button>
-        <button onclick="toggleAdminPanel()" class="px-3 py-1.5 rounded bg-indigo-900/60 hover:bg-indigo-800 text-indigo-200 border border-indigo-500/40 transition">
-          ⚙️ 運営管理
+        <button onclick="toggleAdminPanel()" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-bold transition">
+          ⚙️ 管理
         </button>
       </div>
     </div>
   </header>
 
-  <!-- メインコンテンツ -->
-  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+  <!-- メインコンテナ -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-3 md:px-6 py-4 md:py-6 space-y-4 md:space-y-6">
 
-    <!-- URL復元通知バナー（URLパラメータがある場合のみ表示） -->
-    <div id="sharedBanner" class="hidden p-4 rounded-lg bg-emerald-950/80 border border-emerald-500/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-      <div>
-        <span class="inline-block px-2 py-0.5 text-xs font-bold bg-emerald-500 text-black rounded mb-1">共有トレードデータ読み込み完了</span>
-        <p id="sharedNoteDisplay" class="text-sm text-emerald-100"></p>
+    <!-- URL共有データ読み込みバナー -->
+    <div id="sharedBanner" class="hidden p-3.5 rounded-xl bg-gradient-to-r from-emerald-900/80 to-teal-900/80 border border-emerald-400/50 flex items-center justify-between gap-3 shadow-lg">
+      <div class="text-xs md:text-sm">
+        <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-black text-[10px] mr-1.5">共有リンク読込済</span>
+        <span id="sharedNoteDisplay" class="text-emerald-100 font-medium"></span>
       </div>
-      <button onclick="clearUrlParams()" class="text-xs px-3 py-1.5 rounded bg-emerald-800 hover:bg-emerald-700 text-white shrink-0">
-        新規作成にリセット
+      <button onclick="clearUrlParams()" class="px-3 py-1.5 rounded-lg bg-black/40 hover:bg-black/60 text-xs text-white shrink-0 border border-white/10">
+        リセット
       </button>
     </div>
 
-    <!-- 運営管理パネル（初期非表示） -->
-    <section id="adminPanel" class="hidden card-bg rounded-xl p-5 border-indigo-500/50 space-y-5">
-      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
-        <h2 class="text-base font-bold text-indigo-300">⚙️ 運営管理モード（キャラ・レート編集＆バックアップ）</h2>
-        <button onclick="toggleAdminPanel()" class="text-gray-400 hover:text-white text-sm">✕ 閉じる</button>
+    <!-- 運営管理パネル -->
+    <section id="adminPanel" class="hidden glass-panel rounded-2xl p-4 md:p-6 border-indigo-500/40 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h2 class="text-sm md:text-base font-bold text-indigo-300">⚙️ 運営管理モード（キャラ追加・CSVバックアップ）</h2>
+        <button onclick="toggleAdminPanel()" class="text-slate-400 hover:text-white text-sm px-2">✕</button>
       </div>
-
-      <!-- 新規キャラ追加フォーム -->
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-[#0b0f19] p-4 rounded-lg border border-gray-800">
-        <input id="newCharName" type="text" placeholder="キャラ名 (例: New Brainrot)" class="px-3 py-2 rounded bg-gray-900 border border-gray-700 text-sm" />
-        <select id="newCharRarity" class="px-3 py-2 rounded bg-gray-900 border border-gray-700 text-sm">
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-2.5 bg-black/30 p-3.5 rounded-xl border border-white/5">
+        <input id="newCharName" type="text" placeholder="キャラ名" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm" />
+        <select id="newCharRarity" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm">
           <option value="Common">Common</option>
           <option value="Rare">Rare</option>
           <option value="Epic">Epic</option>
           <option value="Legendary">Legendary</option>
           <option value="Mythic">Mythic</option>
           <option value="Brainrot God">Brainrot God</option>
-          <option value="Secret" selected>Secret</option>
+          <option value="Secret">Secret</option>
           <option value="Eternal">Eternal</option>
+          <option value="Absolute" selected>Absolute</option>
           <option value="GOAT">GOAT</option>
         </select>
-        <input id="newCharValue" type="number" placeholder="基礎価値 (例: 500000)" class="px-3 py-2 rounded bg-gray-900 border border-gray-700 text-sm" />
-        <input id="newCharImg" type="text" placeholder="画像URL (任意)" class="px-3 py-2 rounded bg-gray-900 border border-gray-700 text-sm" />
-        <button onclick="addCharacter()" class="px-4 py-2 rounded bg-indigo-600 hover:bg-indigo-500 font-bold text-sm text-white transition">
+        <input id="newCharValue" type="number" placeholder="基礎価値 (数字)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm" />
+        <input id="newCharImg" type="text" placeholder="画像URL (任意)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm" />
+        <button onclick="addCharacter()" class="py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-bold text-sm text-white shadow-lg shadow-indigo-600/30">
           ＋ キャラ追加
         </button>
       </div>
-
-      <!-- CSVバックアップ＆復元 -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
         <div class="flex flex-wrap gap-2">
-          <button onclick="exportCSV()" class="px-3 py-2 rounded bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white">
-            📥 現在のキャラ・レートをCSV保存
+          <button onclick="exportCSV()" class="px-3 py-2 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-xs font-bold text-white">
+            📥 CSVバックアップ保存
           </button>
-          <label class="px-3 py-2 rounded bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white cursor-pointer">
-            📤 CSVから一括復元・更新
+          <label class="px-3 py-2 rounded-lg bg-sky-600/80 hover:bg-sky-500 text-xs font-bold text-white cursor-pointer">
+            📤 CSVから復元・更新
             <input type="file" accept=".csv" onchange="importCSV(event)" class="hidden" />
           </label>
         </div>
-        <button onclick="resetDefaultData()" class="px-3 py-2 rounded bg-red-900/60 hover:bg-red-800 text-xs text-red-200 border border-red-700/50">
+        <button onclick="resetDefaultData()" class="px-3 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-xs text-red-300 border border-red-500/30">
           初期データに戻す
         </button>
       </div>
-      <p class="text-xs text-gray-400">※ここで追加・編集したデータはブラウザに保存され、「限定URLを発行」すると相手にも最新のキャラデータごと共有されます。</p>
     </section>
 
-    <!-- 判定結果バー -->
-    <section class="card-bg rounded-xl p-5 text-center space-y-2 shadow-lg">
-      <div class="text-xs text-gray-400">トレード価値比較・損得判定（数値は目安です）</div>
-      <div id="verdictBadge" class="inline-block px-6 py-2 rounded-full text-lg md:text-2xl font-black bg-gray-800 text-gray-300">
-        ⚖️ FAIR（同等）
+    <!-- 勝敗・価値バランスゲージ -->
+    <section class="glass-panel rounded-2xl p-4 md:p-5 relative overflow-hidden">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+        <div class="flex md:block items-baseline justify-between w-full md:w-1/3 text-left">
+          <span class="text-xs text-cyan-400 font-bold">📤 あなた (OFFER)</span>
+          <div id="myTotalDisplay" class="font-game text-xl md:text-3xl font-black text-white">0</div>
+        </div>
+
+        <div class="text-center w-full md:w-1/3">
+          <div id="verdictBadge" class="inline-block px-5 py-1.5 rounded-full font-game text-sm md:text-xl font-black bg-slate-800 text-slate-300 border border-white/10">
+            FAIR / 選択待ち
+          </div>
+          <div id="diffDisplay" class="text-xs text-slate-400 mt-1 font-medium">差額: 0</div>
+        </div>
+
+        <div class="flex md:block items-baseline justify-between w-full md:w-1/3 md:text-right">
+          <span class="text-xs text-pink-400 font-bold">📥 相手 (REQUEST)</span>
+          <div id="theirTotalDisplay" class="font-game text-xl md:text-3xl font-black text-white">0</div>
+        </div>
       </div>
-      <div class="flex justify-center items-center gap-6 pt-2 text-sm">
-        <div>あなたの合計: <span id="myTotalDisplay" class="font-bold text-cyan-400 text-lg">0</span></div>
-        <div class="text-gray-500">vs</div>
-        <div>相手の合計: <span id="theirTotalDisplay" class="font-bold text-pink-400 text-lg">0</span></div>
+
+      <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden flex mt-3 border border-white/5">
+        <div id="myBar" class="bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300" style="width: 50%"></div>
+        <div id="theirBar" class="bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-300" style="width: 50%"></div>
       </div>
-      <div id="diffDisplay" class="text-xs text-gray-400">差額: 0</div>
     </section>
 
-    <!-- 左右トレード比較エリア -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- メイン作業エリア：PCは2カラム同時表示 / スマホはタブ切り替え表示 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
 
-      <!-- 左側：あなたの提示 (Offer) -->
-      <section class="card-bg rounded-xl p-5 border-t-4 border-t-cyan-500 space-y-4">
+      <!-- 【タブ1】あなたの提示 (Offer) -->
+      <section id="panel-my" class="glass-panel rounded-2xl p-4 md:p-5 border-t-4 border-t-cyan-400 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-bold text-cyan-400">📤 あなたの提示 (Offer / 譲)</h2>
-          <span class="text-xs text-gray-400">複数追加可能</span>
+          <h2 class="text-base md:text-lg font-black text-cyan-300">📤 あなたの提示 (譲)</h2>
+          <span id="myCountBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold">0体</span>
         </div>
 
-        <!-- アイテム追加フォーム -->
-        <div class="bg-[#0b0f19] p-3.5 rounded-lg border border-gray-800 space-y-2.5">
+        <div class="bg-black/40 p-3.5 rounded-xl border border-white/5 space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select id="myCharSelect" onchange="toggleCustomInput('my')" class="w-full px-3 py-2 rounded bg-gray-900 border border-gray-700 text-sm"></select>
-            <select id="myMutSelect" class="w-full px-3 py-2 rounded bg-gray-900 border border-gray-700 text-sm"></select>
-          </div>
-          <!-- 自由入力欄（未登録キャラ用） -->
-          <div id="myCustomBox" class="hidden grid grid-cols-2 gap-2">
-            <input id="myCustomName" type="text" placeholder="キャラ名を入力" class="px-3 py-1.5 rounded bg-gray-900 border border-cyan-700 text-sm" />
-            <input id="myCustomVal" type="number" placeholder="基礎価値 (数字)" class="px-3 py-1.5 rounded bg-gray-900 border border-cyan-700 text-sm" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="myTraitInput" type="text" placeholder="特性・メモ (例: Nyan / 50M/s)" class="px-3 py-1.5 rounded bg-gray-900 border border-gray-700 text-xs" />
-            <button onclick="addItem('my')" class="w-full py-2 rounded bg-cyan-600 hover:bg-cyan-500 font-bold text-sm text-white transition">
-              ＋ 自分の枠に追加
-            </button>
-          </div>
-        </div>
-
-        <!-- 追加済みリスト -->
-        <div id="myItemList" class="space-y-2 min-h-[120px]"></div>
-      </section>
-
-      <!-- 右側：相手の提示 (Request) -->
-      <section class="card-bg rounded-xl p-5 border-t-4 border-t-pink-500 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-bold text-pink-400">📥 相手の提示 (Request / 求)</h2>
-          <span class="text-xs text-gray-400">複数追加可能</span>
-        </div>
-
-        <!-- アイテム追加フォーム -->
-        <div class="bg-[#0b0f19] p-3.5 rounded-lg border border-gray-800 space-y-2.5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select id="theirCharSelect" onchange="toggleCustomInput('their')" class="w-full px-3 py-2 rounded bg-gray-900 border border-gray-700 text-sm"></select>
-            <select id="theirMutSelect" class="w-full px-3 py-2 rounded bg-gray-900 border border-gray-700 text-sm"></select>
-          </div>
-          <!-- 自由入力欄 -->
-          <div id="theirCustomBox" class="hidden grid grid-cols-2 gap-2">
-            <input id="theirCustomName" type="text" placeholder="キャラ名を入力" class="px-3 py-1.5 rounded bg-gray-900 border border-pink-700 text-sm" />
-            <input id="theirCustomVal" type="number" placeholder="基礎価値 (数字)" class="px-3 py-1.5 rounded bg-gray-900 border border-pink-700 text-sm" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="theirTraitInput" type="text" placeholder="特性・メモ (例: Taco / 100M/s)" class="px-3 py-1.5 rounded bg-gray-900 border border-gray-700 text-xs" />
-            <button onclick="addItem('their')" class="w-full py-2 rounded bg-pink-600 hover:bg-pink-500 font-bold text-sm text-white transition">
-              ＋ 相手の枠に追加
-            </button>
-          </div>
-        </div>
-
-        <!-- 追加済みリスト -->
-        <div id="theirItemList" class="space-y-2 min-h-[120px]"></div>
-      </section>
-
-    </div>
-
-    <!-- トレード募集カード＆限定URL発行セクション -->
-    <section class="card-bg rounded-xl p-5 space-y-4">
+            <div>
